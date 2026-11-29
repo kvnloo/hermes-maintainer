@@ -1,0 +1,171 @@
+{
+  "schema": "hermes-maintainer.patterns.v1",
+  "intro": "Recurring failures from long-running Hermes use, grouped by pattern. Every thread is an existing public issue or PR.",
+  "measured_by": "kvnloo's own installation: 10 profiles running around the clock, 14-day windows, counted by script. Trends, not a benchmark.",
+  "patterns": [
+    {
+      "id": 1,
+      "title": "Unattended runs stall at a step only a human can do",
+      "why": "A run with nobody watching hits an approval, consent or guard prompt, then times out or is booked as a crash.",
+      "share": "~19% of sessions",
+      "share_note": "14-day window, one installation",
+      "status": "PRs open; replay data available",
+      "threads": [
+        "NousResearch/hermes-agent#79686",
+        "NousResearch/hermes-agent#157558",
+        "NousResearch/hermes-agent#98873",
+        "NousResearch/hermes-agent#106993",
+        "NousResearch/hermes-agent#160963",
+        "NousResearch/hermes-agent#161030",
+        "NousResearch/hermes-agent#44993",
+        "NousResearch/hermes-agent#104580",
+        "NousResearch/hermes-agent#104697",
+        "NousResearch/hermes-agent#98488"
+      ],
+      "people": [
+        {"login": "c2h5oh", "role": "maintainer", "note": "approvals code owner"},
+        {"login": "kshitijk4poor", "role": "maintainer", "on": ["#79686"]},
+        {"login": "DavidMetcalfe", "role": "contributor", "on": ["#104580", "#104697"]},
+        {"login": "andrexibiza", "role": "contributor"},
+        {"login": "tillstriegel", "role": "contributor", "on": ["#98873"]},
+        {"login": "tydynrain369", "role": "contributor", "on": ["#161030"]},
+        {"login": "enckequity", "role": "contributor"},
+        {"login": "ghbolivar", "role": "contributor"},
+        {"login": "strzhao", "role": "contributor", "note": "crash census"}
+      ]
+    },
+    {
+      "id": 2,
+      "title": "Kanban cards get parked after being re-queued on purpose",
+      "why": "Three respawn guards use three definitions of \"requeued\", so a card someone deliberately re-queued stays parked.",
+      "share": "6 cards, 85 park-hours",
+      "share_note": "14-day window, one installation",
+      "status": "Two halves fixed by two PRs; replay shows 11/11 together",
+      "threads": [
+        "NousResearch/hermes-agent#119070",
+        "NousResearch/hermes-agent#62418",
+        "NousResearch/hermes-agent#121281",
+        "NousResearch/hermes-agent#150423",
+        "NousResearch/hermes-agent#121292",
+        "NousResearch/hermes-agent#129005"
+      ],
+      "people": [
+        {"login": "teknium1", "role": "maintainer", "note": "merged #121333"},
+        {"login": "kshitijk4poor", "role": "maintainer"},
+        {"login": "shimpeiws", "role": "contributor", "on": ["#150423"]},
+        {"login": "KoNit-K", "role": "contributor", "on": ["#121292"]},
+        {"login": "philon123", "role": "contributor"}
+      ]
+    },
+    {
+      "id": 3,
+      "title": "Rate-limit waits longer than the retry cap",
+      "why": "When a provider says to retry after N seconds and N is past the 600 s cap, every retry lands in the same blocked window.",
+      "share": "0 of 12 retries recovered in one case",
+      "share_note": "unattended run, single credential",
+      "status": "Gap: unattended, single credential",
+      "threads": [
+        "NousResearch/hermes-agent#152414",
+        "NousResearch/hermes-agent#147070",
+        "NousResearch/hermes-agent#155714",
+        "NousResearch/hermes-agent#158774"
+      ],
+      "people": [
+        {"login": "teknium1", "role": "maintainer", "on": ["#158774"]},
+        {"login": "kshitijk4poor", "role": "maintainer"},
+        {"login": "dappermint", "role": "contributor", "on": ["#155714"]},
+        {"login": "MariusWladkowski", "role": "contributor"},
+        {"login": "alt-glitch", "role": "contributor"},
+        {"login": "jhston", "role": "reporter", "on": ["#152414"]}
+      ]
+    },
+    {
+      "id": 4,
+      "title": "The OS says no, but the agent hears yes",
+      "why": "A sandbox denial returns exit 0, so the agent cannot tell it was refused. A plugin enabled after start is not loaded and gives no restart hint.",
+      "share": "EPERM in ~16% of sessions; 86-88% of denials exit 0",
+      "share_note": "14-day window, one installation",
+      "status": "Needs a structured \"denied by OS policy\" signal",
+      "threads": [
+        "NousResearch/hermes-agent#158792",
+        "NousResearch/hermes-agent#54941",
+        "NousResearch/hermes-agent#157271",
+        "NousResearch/hermes-agent#159218",
+        "NousResearch/hermes-agent#160961"
+      ],
+      "people": [
+        {"login": "ethernet8023", "role": "maintainer", "note": "plugins code owner"},
+        {"login": "teknium1", "role": "maintainer"},
+        {"login": "alextidalrise", "role": "contributor"},
+        {"login": "akinfold", "role": "contributor", "on": ["#160961"]},
+        {"login": "ebreen", "role": "contributor", "on": ["#159218"]},
+        {"login": "vladimirbbk", "role": "contributor", "on": ["#157271"]},
+        {"login": "twunji", "role": "reporter", "on": ["#54941"]}
+      ]
+    },
+    {
+      "id": 5,
+      "title": "Rules written down get ignored mid-task",
+      "why": "Rules kept in memory or skills are prose, and the agent can drift away from them. Enforcement exists; the rule source is missing.",
+      "share": null,
+      "share_note": null,
+      "status": "Enforcement exists; the rule source is missing",
+      "threads": [
+        "NousResearch/hermes-agent#40662",
+        "NousResearch/hermes-agent#83494",
+        "NousResearch/hermes-agent#99316"
+      ],
+      "people": [
+        {"login": "wzgrx", "role": "contributor", "on": ["#40662"]}
+      ]
+    },
+    {
+      "id": 6,
+      "title": "Turning \"never do X\" text into code that enforces it",
+      "why": "The closest existing piece of the loop: convert do-not text into deterministic controls instead of hoping the model complies.",
+      "share": null,
+      "share_note": null,
+      "status": "Closest existing piece of the loop",
+      "threads": [
+        "NousResearch/hermes-agent#95686",
+        "NousResearch/hermes-agent#103592"
+      ],
+      "people": [
+        {"login": "teknium1", "role": "maintainer", "on": ["#95686"]},
+        {"login": "0xalydev", "role": "contributor", "on": ["#103592"]}
+      ]
+    },
+    {
+      "id": 7,
+      "title": "Work declared finished without checking",
+      "why": "A run can claim it is done with no verification step. Finish gates make \"done\" mean \"checked\".",
+      "share": null,
+      "share_note": null,
+      "status": "Hooks in review",
+      "threads": [
+        "NousResearch/hermes-agent#104141",
+        "NousResearch/hermes-agent#142003",
+        "NousResearch/hermes-agent#101910",
+        "NousResearch/hermes-agent#130185"
+      ],
+      "people": [
+        {"login": "alt-glitch", "role": "contributor", "on": ["#142003"]}
+      ]
+    },
+    {
+      "id": 8,
+      "title": "A sensor that notices recurring failures",
+      "why": "Spot the same failure coming back from the run record, so a human can approve one concrete rule for it.",
+      "share": null,
+      "share_note": null,
+      "status": "Design agreed narrow (one human-reviewed pattern)",
+      "threads": [
+        "NousResearch/hermes-agent#111112",
+        "NousResearch/hermes-agent#111200"
+      ],
+      "people": [
+        {"login": "kvnloo", "role": "contributor", "on": ["#111112", "#111200"]}
+      ]
+    }
+  ]
+}

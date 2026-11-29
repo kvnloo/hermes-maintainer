@@ -88,6 +88,11 @@ button, select, input {
 }
 button { cursor: pointer; }
 button:hover, select:focus, input:focus { border-color: var(--color-ring); outline: none; }
+.net-link {
+  border: 1px solid var(--color-border); border-radius: var(--theme-radius);
+  padding: 8px 12px; background: var(--color-card); white-space: nowrap;
+}
+.net-link:hover { border-color: var(--color-ring); }
 .view-tabs { display: flex; gap: 8px; max-width: 1600px; margin: 0 auto; padding: 0 28px; }
 .view-tabs .tab, .tabs .tab { background: transparent; }
 .tab.active { background: var(--color-accent); border-color: var(--color-ring); }

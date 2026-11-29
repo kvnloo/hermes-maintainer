@@ -34,7 +34,9 @@ jobs:
         with:
           enablement: true
       - name: Build static snapshot
-        run: python3 scripts/build-pages.py --out site
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python3 scripts/build-pages.py --out site --network require
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
