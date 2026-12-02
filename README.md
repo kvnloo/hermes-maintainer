@@ -89,6 +89,7 @@ tasks/          parallel Codex/Cursor work packets
 seed/audit/     the prior Hermes repository coordination audit and seed campaigns
 llms.txt        agent-oriented map of this repository
 BACKLOG-CLOSE.md  kvnloo close-table play for #109552 (label audit; 403 on close)
+HELPING-TEK.md    top-contributor goal status (numbers, stalls, next 5) + #108914 notes
 ```
 
 ## MVP status
