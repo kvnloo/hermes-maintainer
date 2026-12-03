@@ -67,7 +67,7 @@ THREAD_FIELDS = """
     timelineItems(first: 40, itemTypes: [CROSS_REFERENCED_EVENT]) {
       nodes { ... on CrossReferencedEvent { source {
         __typename
-        ... on PullRequest { number title state merged url repository { nameWithOwner } }
+        ... on PullRequest { number title state merged url repository { nameWithOwner visibility } }
       } } }
     }
   }
@@ -76,13 +76,13 @@ THREAD_FIELDS = """
     author { login }
     comments { totalCount }
     closingIssuesReferences(first: 10) {
-      nodes { number title state url repository { nameWithOwner } }
+      nodes { number title state url repository { nameWithOwner visibility } }
     }
   }
 """
 
 REPO_FIELDS = """
-  nameWithOwner description url stargazerCount isArchived pushedAt
+  nameWithOwner visibility description url stargazerCount isArchived pushedAt
   issues(states: OPEN) { totalCount }
   pullRequests(states: OPEN) { totalCount }
 """
@@ -94,7 +94,7 @@ def build_query(thread_refs: list[str], repo_names: list[str]) -> str:
         owner, name, number = parse_ref(ref)
         parts.append(
             f'  t{i}: repository(owner: "{owner}", name: "{name}") '
-            f"{{ issueOrPullRequest(number: {number}) {{ {THREAD_FIELDS} }} }}"
+            f"{{ visibility issueOrPullRequest(number: {number}) {{ {THREAD_FIELDS} }} }}"
         )
     for i, full in enumerate(repo_names):
         owner, _, name = full.partition("/")
@@ -141,12 +141,16 @@ def _state(node: dict) -> str:
     return str(node["state"]).lower()
 
 
+def _public(repo: dict | None) -> bool:
+    return (repo or {}).get("visibility") == "PUBLIC"
+
+
 def _linked(node: dict) -> list[dict]:
     seen: dict[str, dict] = {}
     if node["__typename"] == "Issue":
         for event in (node.get("timelineItems") or {}).get("nodes") or []:
             src = (event or {}).get("source") or {}
-            if src.get("__typename") != "PullRequest":
+            if src.get("__typename") != "PullRequest" or not _public(src.get("repository")):
                 continue
             ref = f"{src['repository']['nameWithOwner']}#{src['number']}"
             seen.setdefault(
@@ -162,6 +166,8 @@ def _linked(node: dict) -> list[dict]:
             )
     else:
         for issue in (node.get("closingIssuesReferences") or {}).get("nodes") or []:
+            if not issue or not _public(issue.get("repository")):
+                continue
             ref = f"{issue['repository']['nameWithOwner']}#{issue['number']}"
             seen.setdefault(
                 ref,
@@ -233,8 +239,7 @@ def build_network(
     names = [r["full_name"] for r in repos["repos"]]
     response = run(build_query(refs, names))
     if response.get("errors"):
-        messages = "; ".join(str(e.get("message")) for e in response["errors"][:5])
-        raise NetworkBuildError(f"GitHub GraphQL errors: {messages}")
+        raise NetworkBuildError("GitHub GraphQL returned errors; refusing to publish")
     data = response.get("data") or {}
 
     by_ref: dict[str, dict] = {}
@@ -242,6 +247,8 @@ def build_network(
         node = ((data.get(f"t{i}") or {}).get("issueOrPullRequest")) or None
         if not node:
             raise NetworkBuildError(f"thread {ref} not found in API response")
+        if not _public(data[f"t{i}"]):
+            raise NetworkBuildError("configured thread repository is not verified public")
         by_ref[ref] = thread_record(ref, node)
 
     repo_out = []
@@ -249,6 +256,8 @@ def build_network(
         node = data.get(f"r{i}")
         if not node:
             raise NetworkBuildError(f"repo {entry['full_name']} not found in API response")
+        if not _public(node):
+            raise NetworkBuildError("configured repository is not verified public")
         repo_out.append(repo_record(entry, node))
 
     pattern_out = []

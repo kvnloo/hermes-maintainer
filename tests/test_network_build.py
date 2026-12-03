@@ -38,7 +38,7 @@ def _fake_response(patterns: dict, repos: dict) -> dict:
                 "timelineItems": {"nodes": [
                     {"source": {"__typename": "PullRequest", "number": 9, "title": "fix",
                                 "state": "OPEN", "merged": False, "url": "https://github.com/o/r/pull/9",
-                                "repository": {"nameWithOwner": "o/r"}}},
+                                "repository": {"nameWithOwner": "o/r", "visibility": "PUBLIC"}}},
                     {"source": {"__typename": "Issue"}},
                     {},
                 ]},
@@ -52,12 +52,12 @@ def _fake_response(patterns: dict, repos: dict) -> dict:
                 "comments": {"totalCount": 0},
                 "closingIssuesReferences": {"nodes": [
                     {"number": 5, "title": "bug", "state": "CLOSED", "url": "https://github.com/o/r/issues/5",
-                     "repository": {"nameWithOwner": "o/r"}}]},
+                     "repository": {"nameWithOwner": "o/r", "visibility": "PUBLIC"}}]},
             }
-        data[f"t{i}"] = {"issueOrPullRequest": node}
+        data[f"t{i}"] = {"visibility": "PUBLIC", "issueOrPullRequest": node}
     for i, entry in enumerate(repos["repos"]):
         data[f"r{i}"] = {
-            "nameWithOwner": entry["full_name"], "description": None,
+            "nameWithOwner": entry["full_name"], "visibility": "PUBLIC", "description": None,
             "url": "https://github.com/" + entry["full_name"], "stargazerCount": 7,
             "isArchived": False, "pushedAt": "2026-11-27T00:00:00Z",
             "issues": {"totalCount": 4}, "pullRequests": {"totalCount": 2},
@@ -116,7 +116,7 @@ def test_missing_thread_fails_loudly():
 
 def test_graphql_errors_fail_loudly():
     patterns, repos = net.load_inputs()
-    with pytest.raises(net.NetworkBuildError, match="rate limited"):
+    with pytest.raises(net.NetworkBuildError, match="GraphQL returned errors"):
         net.build_network(patterns, repos, lambda q: {"errors": [{"message": "rate limited"}]})
 
 
