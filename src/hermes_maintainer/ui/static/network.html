@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en" data-theme="default">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Hermes network · hermes-maintainer</title>
+  <meta name="description" content="Recurring failure patterns in Hermes, the public GitHub threads under each one, the people working on them, and the official Hermes repos." />
+  <link rel="stylesheet" href="/static/styles.css" />
+  <link rel="stylesheet" href="/static/network.css" />
+</head>
+<body data-network-src="/network.json">
+  <div class="glow" aria-hidden="true"></div>
+  <div class="noise" aria-hidden="true"></div>
+
+  <header>
+    <div class="brand">
+      <div class="mark" aria-hidden="true">H</div>
+      <div>
+        <h1>Hermes network</h1>
+        <p>Recurring failures, the threads behind them, the people on them, the repos they live in.</p>
+      </div>
+    </div>
+    <nav class="header-links" aria-label="Pages">
+      <a href="#how" class="pill">How it connects</a>
+      <a href="https://kvnloo.github.io/gh-contrib-archive/work/NousResearch/hermes-agent/" class="pill">Hermes Agent work map</a>
+      <a href="/" class="pill">Dashboard</a>
+    </nav>
+  </header>
+
+  <main class="net">
+    <section id="how" class="panel how" aria-labelledby="how-title">
+      <div class="panel-head"><h2 id="how-title">How it connects</h2></div>
+      <ol class="steps">
+        <li><strong>A failure keeps coming back</strong> in long-running Hermes use. We call each kind a <em>pattern</em>.</li>
+        <li><strong>Each pattern points at public GitHub threads</strong>: issues and pull requests that already exist. Nothing new is opened on them from here.</li>
+        <li><strong>The threads live in Nous Research repos.</strong> Most are in <code>hermes-agent</code>; plugins and tools live in sibling repos, shown in the strip below.</li>
+        <li><strong>People</strong> are the authors and reviewers on those threads. To help, go to the thread itself.</li>
+        <li><strong>Thread state and repo counts are read from GitHub</strong> every time this site is built. Share numbers come from one installation and are trends, not a benchmark.</li>
+      </ol>
+      <p class="meta" id="measured"></p>
+    </section>
+
+    <p id="status" class="banner" role="status">Loading network data…</p>
+
+    <section id="repos-section" class="panel" aria-labelledby="repos-title" hidden>
+      <div class="panel-head">
+        <h2 id="repos-title">Official Hermes repos</h2>
+        <span class="badge" id="repo-count"></span>
+      </div>
+      <div id="repo-strip" class="repo-strip"></div>
+    </section>
+
+    <section id="patterns-section" aria-labelledby="patterns-title" hidden>
+      <div class="panel-head plain">
+        <h2 id="patterns-title">Recurring failure patterns</h2>
+        <span class="badge" id="pattern-count"></span>
+      </div>
+      <div id="patterns" class="cards"></div>
+    </section>
+
+    <p class="meta foot" id="generated"></p>
+  </main>
+
+  <script src="/static/network.js"></script>
+</body>
+</html>

@@ -7,7 +7,9 @@ seed campaigns plus copied markdown. Does not merge. Does not write GitHub.
 from __future__ import annotations
 
 import argparse
+import importlib.util
 import json
+import os
 import shutil
 import sys
 import tempfile
@@ -88,6 +90,7 @@ def snapshot_api(site: Path) -> None:
 
 def rewrite_index(src: Path, dest: Path) -> None:
     html = src.read_text(encoding="utf-8")
+    html = html.replace('href="/static/network.html"', 'href="./network.html"')
     html = html.replace('href="/static/', 'href="./static/')
     html = html.replace('src="/static/', 'src="./static/')
     html = html.replace('href="/llms.txt"', 'href="./llms.txt"')
@@ -98,6 +101,15 @@ def rewrite_index(src: Path, dest: Path) -> None:
         + '  <script>if (!location.hash) location.hash = "graph";</script>\n'
     )
     html = html.replace("<body>", "<body>\n  " + insert, 1)
+    dest.write_text(html, encoding="utf-8")
+
+
+def write_network_page(src: Path, dest: Path) -> None:
+    html = src.read_text(encoding="utf-8")
+    html = html.replace('href="/static/', 'href="./static/')
+    html = html.replace('src="/static/', 'src="./static/')
+    html = html.replace('href="/"', 'href="./"')
+    html = html.replace('data-network-src="/network.json"', 'data-network-src="./network.json"')
     dest.write_text(html, encoding="utf-8")
 
 
@@ -129,7 +141,26 @@ def copy_markdown(site: Path) -> None:
         write_docs_index(docs_src, docs_dest / "index.html")
 
 
-def build(out: Path) -> Path:
+def build_network_json(out: Path, mode: str) -> None:
+    """Write network.json. require: fail loudly. auto: skip with a warning when no token."""
+    if mode == "off":
+        return
+    if mode == "auto" and not (os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN")):
+        print("warning: no GITHUB_TOKEN; network.json not built", file=sys.stderr)
+        return
+    spec = importlib.util.spec_from_file_location(
+        "hermes_build_network", ROOT / "scripts" / "build-network.py"
+    )
+    module = importlib.util.module_from_spec(spec)
+    assert spec.loader is not None
+    spec.loader.exec_module(module)
+    try:
+        module.build_to(out / "network.json")
+    except (module.NetworkBuildError, KeyError, OSError, ValueError) as err:
+        raise SystemExit(f"network.json build failed: {err}") from err
+
+
+def build(out: Path, network: str = "off") -> Path:
     if out.exists():
         shutil.rmtree(out)
     out.mkdir(parents=True)
@@ -141,15 +172,23 @@ def build(out: Path) -> Path:
     (out / "pages-adapter.js").write_text(ADAPTER_JS, encoding="utf-8")
     copy_markdown(out)
     snapshot_api(out)
+    write_network_page(static_src / "network.html", out / "network.html")
+    build_network_json(out, network)
     return out
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Build static GitHub Pages site/")
     parser.add_argument("--out", default=str(ROOT / "site"))
+    parser.add_argument(
+        "--network",
+        choices=("auto", "require", "off"),
+        default="auto",
+        help="network.json from the GitHub API: require fails without a token or on any error",
+    )
     args = parser.parse_args()
     out = Path(args.out).resolve()
-    build(out)
+    build(out, network=args.network)
     print(f"wrote {out}")
     return 0
 

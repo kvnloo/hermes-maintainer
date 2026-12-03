@@ -1,0 +1,29 @@
+{
+  "schema": "hermes-maintainer.network-repos.v1",
+  "source": "Public NousResearch repos, read 2026-11-28. Counts and descriptions are added from the GitHub API at Pages build time.",
+  "repos": [
+    {"full_name": "NousResearch/hermes-agent", "relation": "The core agent", "group": "core"},
+    {"full_name": "NousResearch/hermes-official-plugins", "relation": "Official plugin catalog", "group": "plugins"},
+    {"full_name": "NousResearch/hermes-labs-plugins", "relation": "Experimental, unsupported plugins", "group": "plugins"},
+    {"full_name": "NousResearch/hermes-example-plugins", "relation": "Reference plugins for plugin authors", "group": "plugins"},
+    {"full_name": "NousResearch/hermes-agent-self-evolution", "relation": "Self-evolution of skills, prompts and code", "group": "research"},
+    {"full_name": "NousResearch/hermes-collective-wisdom", "relation": "Plugin for the collective-wisdom feature", "group": "plugins"},
+    {"full_name": "NousResearch/hermes-nvidia", "relation": "NVIDIA App/Broadcast MCP and skills", "group": "plugins"},
+    {"full_name": "NousResearch/hermes-plugin-sprites", "relation": "Terminal-backend plugin (Fly.io sandbox)", "group": "plugins"},
+    {"full_name": "NousResearch/hermes-plugin-solstice", "relation": "Model-provider plugin", "group": "plugins"},
+    {"full_name": "NousResearch/hermes-foundry", "relation": "Hermes runtime on Microsoft Foundry", "group": "integration"},
+    {"full_name": "NousResearch/hermes-plugin-backsearch", "relation": "Point-in-time web search plugin", "group": "plugins"},
+    {"full_name": "NousResearch/hermes-plugin-honcho", "relation": "Memory-provider plugin handed off from core", "group": "memory"},
+    {"full_name": "NousResearch/hermes-plugin-mem0", "relation": "Memory-provider plugin handed off from core", "group": "memory"},
+    {"full_name": "NousResearch/hermes-plugin-openviking", "relation": "Memory-provider plugin handed off from core", "group": "memory"},
+    {"full_name": "NousResearch/hermes-plugin-supermemory", "relation": "Memory-provider plugin handed off from core", "group": "memory"},
+    {"full_name": "NousResearch/hermes-plugin-byterover", "relation": "Memory plugin, looking for an owner", "group": "memory"},
+    {"full_name": "NousResearch/hermes-plugin-retaindb", "relation": "Memory plugin, looking for an owner", "group": "memory"},
+    {"full_name": "NousResearch/hermes-toolperf-evals", "relation": "Tool-efficiency A/B eval harness", "group": "evals"},
+    {"full_name": "NousResearch/hermes-compression-eval", "relation": "Eval harness for the context compressor", "group": "evals"},
+    {"full_name": "NousResearch/hermes-e2e-evidence", "relation": "Screenshots and evidence published by hermes-agent CI", "group": "evals"},
+    {"full_name": "NousResearch/hermes-paperclip-adapter", "relation": "Adapter to run Hermes inside Paperclip", "group": "integration"},
+    {"full_name": "NousResearch/autonovel", "relation": "Novel-writing pipeline by Hermes Agent (peripheral)", "group": "peripheral"},
+    {"full_name": "NousResearch/Hermes-Function-Calling", "relation": "Old Hermes model function-calling repo (peripheral)", "group": "peripheral"}
+  ]
+}
